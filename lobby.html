@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>クリスマスの夜</title>
+<link rel="preload" as="image" href="hall.jpg">
+<style>
+/* ============================================================
+   クリスマス合同展 ― ロビー
+   ツリーのオーナメントが、各展示室の入口です
+   ============================================================ */
+:root{
+  --night:#0B0F1C;
+  --cream:#F6EFE2;
+  --mute:#C9BCA4;
+  --gold:#E8C98C;
+  --ease:cubic-bezier(.65,.05,.36,1);
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","HGS明朝E",Georgia,serif;
+  --gothic:"Hiragino Sans","Yu Gothic","YuGothic","Helvetica Neue",Arial,sans-serif;
+  --scene-w:min(max(100vw, 60svh), 80svh);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--night)}
+body{font-family:var(--gothic);color:var(--cream);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ---------- 背景 ---------- */
+.haze{position:fixed;inset:-6%;z-index:0;
+  background:url(hall.jpg) center/cover no-repeat;
+  filter:blur(30px) brightness(.42) saturate(1.04)}
+
+.scene{position:fixed;left:50%;top:50%;z-index:1;
+  width:var(--scene-w);aspect-ratio:1122/1402;translate:-50% -50%;
+  opacity:0;animation:arrive 1.6s ease .15s forwards;
+  -webkit-mask-image:
+    linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%),
+    linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);
+  -webkit-mask-composite:source-in;
+          mask-image:
+    linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%),
+    linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);
+          mask-composite:intersect}
+@keyframes arrive{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+.scene > img{display:block;width:100%;height:100%;object-fit:cover;
+  -webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+
+/* ---------- ゆらぎ（暖炉・燭台・星） ---------- */
+.glow{position:absolute;border-radius:50%;pointer-events:none;
+  mix-blend-mode:screen;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(255,196,110,.9),rgba(255,160,70,.3),transparent);
+  animation:flicker 3.6s ease-in-out infinite}
+@keyframes flicker{
+  0%,100%{opacity:.34} 18%{opacity:.6} 31%{opacity:.4}
+  52%{opacity:.68} 68%{opacity:.38} 84%{opacity:.56}}
+.glow.cool{background:radial-gradient(closest-side,rgba(255,248,224,.95),rgba(255,226,170,.35),transparent);
+  animation:breathe 5.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.3}50%{opacity:.68}}
+
+/* ---------- 窓の外の雪 ---------- */
+.snowbox{position:absolute;overflow:hidden;pointer-events:none}
+.snowbox i{position:absolute;top:-8%;border-radius:50%;display:block;
+  background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));
+  animation:fall linear infinite}
+@keyframes fall{
+  0%  {transform:translate3d(0,-12%,0);opacity:0}
+  12% {opacity:.85}
+  88% {opacity:.6}
+  100%{transform:translate3d(var(--dx),640%,0);opacity:0}
+}
+
+/* ---------- オーナメント ---------- */
+.orn{position:absolute;border-radius:50%;transform:translate(-50%,-50%);
+  cursor:pointer;background:transparent;padding:0;
+  transition:transform .35s var(--ease)}
+.orn[disabled]{cursor:default;pointer-events:none}
+.orn .pic{position:absolute;inset:11%;border-radius:50%;overflow:hidden;
+  box-shadow:inset 0 2px 10px rgba(80,50,20,.45)}
+.orn .pic img{width:100%;height:100%;object-fit:cover;display:block;
+  -webkit-user-drag:none}
+.orn .halo{position:absolute;inset:-6%;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 2px rgba(255,240,205,.0),0 0 26px 6px rgba(255,214,140,0);
+  transition:box-shadow .35s}
+.orn:hover{transform:translate(-50%,-50%) scale(1.06)}
+.orn:hover .halo,.orn.on .halo{
+  box-shadow:0 0 0 2px rgba(255,240,205,.85),0 0 30px 8px rgba(255,214,140,.55)}
+.orn.on{transform:translate(-50%,-50%) scale(1.09)}
+
+/* ゲストルームの箱 */
+.guest{position:absolute;border-radius:10px;cursor:pointer;background:transparent;
+  transform:translate(-50%,-50%);transition:transform .35s var(--ease)}
+.guest .halo{position:absolute;inset:-4%;border-radius:12px;pointer-events:none;
+  box-shadow:0 0 0 2px rgba(255,240,205,0),0 0 30px 8px rgba(255,190,120,0);
+  transition:box-shadow .35s}
+.guest:hover{transform:translate(-50%,-50%) scale(1.04)}
+.guest:hover .halo,.guest.on .halo{
+  box-shadow:0 0 0 2px rgba(255,240,205,.8),0 0 34px 10px rgba(255,190,120,.5)}
+
+/* ---------- 文字 ---------- */
+.veil{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(8,12,24,.76) 0%,rgba(8,12,24,.34) 20%,transparent 42%),
+    linear-gradient(0deg,rgba(8,12,24,.8) 0%,rgba(8,12,24,.3) 18%,transparent 36%)}
+
+.head{position:fixed;left:0;right:0;z-index:3;
+  top:calc(clamp(20px,4.6svh,52px) + env(safe-area-inset-top));
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:0 20px;text-align:center;
+  opacity:0;animation:rise 1.3s var(--ease) .6s forwards;
+  text-shadow:0 2px 14px rgba(0,0,0,.9)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eyebrow{font-family:var(--mincho);font-size:clamp(10px,2.6vw,11.5px);
+  letter-spacing:.42em;text-indent:.42em;color:#EADFC9}
+h1{font-family:var(--mincho);font-weight:600;
+  font-size:clamp(22px,6vw,36px);letter-spacing:.09em;text-indent:.09em;line-height:1.45}
+.period{font-family:var(--mincho);font-size:clamp(11.5px,3vw,13.5px);
+  letter-spacing:.18em;text-indent:.18em;color:#EADFC9}
+
+.hint{position:fixed;left:0;right:0;z-index:3;
+  bottom:calc(clamp(18px,4svh,44px) + env(safe-area-inset-bottom));
+  text-align:center;font-family:var(--mincho);
+  font-size:clamp(11.5px,3vw,13px);letter-spacing:.16em;color:#EADFC9;
+  text-shadow:0 1px 12px rgba(0,0,0,.95);
+  opacity:0;animation:rise 1.3s var(--ease) 1.4s forwards;
+  transition:opacity .4s}
+body.picked .hint{opacity:0}
+
+/* ---------- 名前の札 ---------- */
+.card{position:fixed;left:50%;z-index:6;
+  bottom:calc(20px + env(safe-area-inset-bottom));
+  translate:-50% 0;width:min(430px,calc(100vw - 28px));
+  padding:22px 22px 20px;text-align:center;
+  background:rgba(12,10,18,.86);border:1px solid rgba(232,201,140,.42);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .35s ease,transform .35s var(--ease)}
+.card.on{opacity:1;transform:none;pointer-events:auto}
+.card .nm{font-family:var(--mincho);font-size:clamp(17px,4.6vw,21px);
+  letter-spacing:.08em;line-height:1.5}
+.card .tt{font-family:var(--mincho);font-size:clamp(12px,3.2vw,13.5px);
+  color:var(--mute);margin-top:9px;line-height:1.7}
+.card .go{display:inline-block;margin-top:18px;min-width:200px;
+  font-family:var(--mincho);font-size:13.5px;letter-spacing:.34em;text-indent:.34em;
+  padding:14px 28px;border:1px solid rgba(232,201,140,.62);
+  background:rgba(232,201,140,.12);
+  transition:background .3s,border-color .3s}
+.card .go:hover{background:rgba(255,200,120,.26);border-color:var(--cream)}
+.card .close{display:block;margin:12px auto 0;font-size:11.5px;
+  letter-spacing:.2em;color:var(--mute)}
+.card .soon{margin-top:16px;font-family:var(--mincho);font-size:12.5px;color:var(--mute)}
+
+/* ---------- 名前の一覧 ---------- */
+.listbtn{position:fixed;z-index:5;
+  right:calc(12px + env(safe-area-inset-right));
+  top:calc(12px + env(safe-area-inset-top));
+  padding:9px 15px;border-radius:999px;font-size:11.5px;letter-spacing:.1em;
+  background:rgba(20,18,26,.5);border:1px solid rgba(255,255,255,.34);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.listbtn:hover{background:rgba(232,201,140,.3)}
+.sheet{position:fixed;inset:0;z-index:8;display:flex;align-items:center;
+  justify-content:center;padding:24px 18px;
+  background:rgba(6,8,16,.86);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .inner{width:min(460px,100%);max-height:84svh;overflow-y:auto}
+.sheet h2{font-family:var(--mincho);font-weight:400;font-size:14px;
+  letter-spacing:.24em;color:var(--mute);text-align:center;margin-bottom:20px}
+.sheet ul{list-style:none}
+.sheet li{border-bottom:1px solid rgba(232,201,140,.16)}
+.sheet li:first-child{border-top:1px solid rgba(232,201,140,.16)}
+.sheet a,.sheet span.off{display:block;padding:15px 6px}
+.sheet .n{font-family:var(--mincho);font-size:15.5px;letter-spacing:.06em}
+.sheet .t{font-family:var(--mincho);font-size:12px;color:var(--mute);margin-top:5px}
+.sheet a:hover{background:rgba(232,201,140,.09)}
+.sheet .x{display:block;margin:22px auto 0;font-size:12px;letter-spacing:.2em;
+  color:var(--mute)}
+
+#flash{position:fixed;inset:0;z-index:9;background:#FFFDF8;pointer-events:none;
+  opacity:1;transition:opacity 1.1s ease}
+body.here #flash{opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.head,.hint{animation:none;opacity:1}
+  .glow{animation:none;opacity:.5}
+}
+</style>
+</head>
+<body>
+
+<div class="haze" aria-hidden="true"></div>
+
+<div class="scene" id="scene">
+  <img src="hall.jpg" alt="クリスマスの大広間。ツリーに飾られた玉が、それぞれの展示室の入口です" draggable="false">
+</div>
+
+<div class="veil" aria-hidden="true"></div>
+
+<header class="head">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="title"></h1>
+  <div class="period" id="period"></div>
+</header>
+
+<button class="listbtn" id="listBtn">名前から探す</button>
+<div class="hint" id="hint"></div>
+
+<div class="card" id="card" role="dialog" aria-live="polite"></div>
+
+<div class="sheet" id="sheet">
+  <div class="inner">
+    <h2>出展者</h2>
+    <ul id="sheetList"></ul>
+    <button class="x" id="sheetX">閉じる</button>
+  </div>
+</div>
+
+<div id="flash"></div>
+
+<script>
+/* ============================================================
+   ★ ここだけ書き換えてください ★
+   ============================================================ */
+const EVENT = {
+  eyebrow: "みんなでつくる",
+  title:   "クリスマスの夜",
+  period:  "2026.12.12 — 12.25",
+  hint:    "ツリーの玉を押すと、その方の展示室へ"
+};
+
+/* 出展者。上から順に、ツリーの玉に入ります（いまは11個）
+   file … 丸く切り抜かれます。正方形の画像がきれいです
+   url  … 空にすると「まもなく公開です」になります            */
+const EXHIBITS = [
+  // { name:"りな",   title:"星のふる夜に",   file:"orn01.jpg", url:"https://..." },
+  // { name:"Proto",  title:"聖夜の記録",     file:"orn02.jpg", url:"https://..." },
+];
+
+/* ゲストルーム（ツリーの下の赤い箱） */
+const GUEST = {
+  show: true,
+  name: "GUEST ROOM",
+  title: "作品をお寄せくださった方の部屋",
+  url:  "guest/index.html"
+};
+
+/* ============================================================
+   ここから下は触らなくて大丈夫です
+   ============================================================ */
+
+/* ツリーの玉の位置（絵の中の％）。絵を描き直したときだけ変えます */
+const SLOTS = [
+  { x:51.0, y:22.3, d:10.8 },
+  { x:42.5, y:30.9, d:10.9 },
+  { x:59.6, y:30.9, d:11.1 },
+  { x:36.0, y:40.3, d:10.8 },
+  { x:51.1, y:40.3, d:11.1 },
+  { x:66.0, y:40.2, d:11.2 },
+  { x:35.9, y:51.3, d:11.1 },
+  { x:50.9, y:51.2, d:10.9 },
+  { x:66.6, y:51.2, d:11.2 },
+  { x:42.7, y:60.5, d:11.1 },
+  { x:59.8, y:60.5, d:11.3 }
+];
+
+/* ゲストルームの箱の位置 */
+const GUEST_BOX = { x:51.6, y:72.2, w:18.4, h:16.0 };
+
+/* 窓の外に降る雪。窓ガラスの見えているところだけに降らせます
+   x・y・w・h は絵の中の％、n は雪の数                        */
+const SNOW = [
+  { x:20.5, y:9.0,  w:11.0, h:38.0, n:16 },   /* 左の窓 */
+  { x:69.5, y:9.0,  w:13.5, h:40.0, n:18 }    /* 右の窓 */
+];
+
+/* 灯りのゆらぎ（暖炉・燭台・ランタン・星） */
+const GLOWS = [
+  { x:7.5,  y:60.0, s:13, cool:false },   /* 暖炉 */
+  { x:9.5,  y:38.0, s:9,  cool:true  },   /* 左の燭台 */
+  { x:94.0, y:47.0, s:9,  cool:true  },   /* 右の燭台 */
+  { x:17.5, y:9.0,  s:13, cool:true  },   /* 左のシャンデリア */
+  { x:86.0, y:7.0,  s:13, cool:true  },   /* 右のシャンデリア */
+  { x:51.0, y:8.5,  s:12, cool:true  },   /* ツリーの星 */
+  { x:17.5, y:71.5, s:7,  cool:false },   /* 左のランタン */
+  { x:83.0, y:71.0, s:7,  cool:false },   /* 右のランタン */
+  { x:30.5, y:77.5, s:6,  cool:false },
+  { x:73.5, y:77.0, s:6,  cool:false },
+  { x:5.0,  y:88.0, s:8,  cool:false }
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s)
+  .replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$('#eyebrow').textContent = EVENT.eyebrow;
+$('#title').textContent   = EVENT.title;
+$('#period').textContent  = EVENT.period;
+$('#hint').textContent    = EVENT.hint;
+if (!EVENT.period) $('#period').remove();
+document.title = EVENT.title;
+
+const scene = $('#scene');
+const RATIO = 1122 / 1402;   /* 絵の 横÷縦 */
+
+/* --- 窓の外の雪 --- */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduceMotion){
+  SNOW.forEach(area => {
+    const box = document.createElement('div');
+    box.className = 'snowbox';
+    box.style.left = area.x + '%';
+    box.style.top  = area.y + '%';
+    box.style.width  = area.w + '%';
+    box.style.height = area.h + '%';
+    let h = '';
+    for (let i = 0; i < (area.n || 14); i++){
+      const s  = (1.6 + Math.random() * 2.6).toFixed(1);
+      const lx = (Math.random() * 100).toFixed(1);
+      const dx = (Math.random() * 30 - 15).toFixed(0);
+      const du = (9 + Math.random() * 11).toFixed(1);
+      const de = (-Math.random() * 20).toFixed(1);
+      h += '<i style="left:' + lx + '%;width:' + s + 'px;height:' + s + 'px;' +
+           '--dx:' + dx + 'px;animation-duration:' + du + 's;animation-delay:' + de + 's"></i>';
+    }
+    box.innerHTML = h;
+    scene.appendChild(box);
+  });
+}
+
+/* --- 灯り --- */
+GLOWS.forEach((g, i) => {
+  const el = document.createElement('span');
+  el.className = 'glow' + (g.cool ? ' cool' : '');
+  el.style.left = g.x + '%';
+  el.style.top  = g.y + '%';
+  el.style.width  = g.s + '%';
+  el.style.height = (g.s * RATIO) + '%';
+  el.style.animationDelay = (-(i * 0.47 % 1) * 4).toFixed(2) + 's';
+  scene.appendChild(el);
+});
+
+/* --- オーナメント --- */
+const people = (EXHIBITS || []).filter(e => e && e.name);
+const orns = [];
+
+SLOTS.forEach((s, i) => {
+  const who = people[i];
+  const b = document.createElement('button');
+  b.className = 'orn';
+  b.style.left = s.x + '%';
+  b.style.top  = s.y + '%';
+  b.style.width  = s.d + '%';
+  b.style.height = (s.d * RATIO) + '%';
+  b.innerHTML = '<span class="halo"></span>';
+  if (who){
+    b.setAttribute('aria-label', who.name + 'さんの展示室');
+    if (who.file){
+      const p = document.createElement('span');
+      p.className = 'pic';
+      const im = document.createElement('img');
+      im.alt = ''; im.draggable = false;
+      im.onerror = () => p.remove();
+      im.src = who.file;
+      p.appendChild(im);
+      b.appendChild(p);
+    }
+    b.addEventListener('click', () => pick(who, b));
+  } else {
+    b.disabled = true;
+    b.setAttribute('aria-hidden', 'true');
+  }
+  scene.appendChild(b);
+  orns.push(b);
+});
+
+/* --- ゲストルーム --- */
+let guestBtn = null;
+if (GUEST && GUEST.show){
+  const g = document.createElement('button');
+  g.className = 'guest';
+  g.style.left = GUEST_BOX.x + '%';
+  g.style.top  = GUEST_BOX.y + '%';
+  g.style.width  = GUEST_BOX.w + '%';
+  g.style.height = (GUEST_BOX.h * RATIO) + '%';
+  g.innerHTML = '<span class="halo"></span>';
+  g.setAttribute('aria-label', 'GUEST ROOM へ');
+  g.addEventListener('click', () => pick(GUEST, g));
+  scene.appendChild(g);
+  guestBtn = g;
+}
+
+/* --- 札を出す --- */
+const card = $('#card');
+let openOne = null;
+
+function pick(who, btn){
+  if (openOne) openOne.classList.remove('on');
+  btn.classList.add('on');
+  openOne = btn;
+  document.body.classList.add('picked');
+
+  let h = '<div class="nm">' + esc(who.name) + '</div>';
+  if (who.title) h += '<div class="tt">' + esc(who.title) + '</div>';
+  if (who.url){
+    h += '<a class="go" href="' + esc(who.url) + '">展示室へ</a>';
+  } else {
+    h += '<div class="soon">まもなく公開です</div>';
+  }
+  h += '<button class="close" id="cardX">閉じる</button>';
+  card.innerHTML = h;
+  card.classList.add('on');
+  const x = $('#cardX');
+  if (x) x.addEventListener('click', shut);
+}
+function shut(){
+  card.classList.remove('on');
+  if (openOne){ openOne.classList.remove('on'); openOne = null; }
+  document.body.classList.remove('picked');
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('.orn, .guest, .card, .listbtn, .sheet')) return;
+  if (openOne) shut();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ shut(); sheetOff(); } });
+
+/* --- 名前から探す --- */
+const sheet = $('#sheet');
+function buildSheet(){
+  const rows = people.map(p =>
+    '<li>' + (p.url
+      ? '<a href="' + esc(p.url) + '">'
+      : '<span class="off">') +
+      '<div class="n">' + esc(p.name) + '</div>' +
+      (p.title ? '<div class="t">' + esc(p.title) + '</div>' : '') +
+      (p.url ? '</a>' : '</span>') +
+    '</li>').join('');
+  const g = (GUEST && GUEST.show && GUEST.url)
+    ? '<li><a href="' + esc(GUEST.url) + '"><div class="n">' + esc(GUEST.name) +
+      '</div><div class="t">' + esc(GUEST.title || '') + '</div></a></li>' : '';
+  $('#sheetList').innerHTML = rows + g;
+}
+function sheetOn(){ buildSheet(); sheet.classList.add('on'); }
+function sheetOff(){ sheet.classList.remove('on'); }
+$('#listBtn').addEventListener('click', sheetOn);
+$('#sheetX').addEventListener('click', sheetOff);
+sheet.addEventListener('click', e => { if (e.target === sheet) sheetOff(); });
+
+/* 誰もいないときは、一覧のボタンを出しません */
+if (!people.length && !(GUEST && GUEST.show)) $('#listBtn').remove();
+
+/* --- 到着 --- */
+requestAnimationFrame(() => document.body.classList.add('here'));
+window.addEventListener('pageshow', e => {
+  if (e.persisted){ shut(); document.body.classList.add('here'); }
+});
+
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('.scene, .haze')) e.preventDefault();
+});
+</script>
+</body>
+</html>
