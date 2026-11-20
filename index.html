@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>クリスマスの夜</title>
+<link rel="preload" as="image" href="dome.jpg">
+<style>
+/* ============================================================
+   クリスマス展 ― 入口
+   雪 → ENTER → ツリーが下から灯る → 光が広がる → 吸い込まれる
+   ============================================================ */
+:root{
+  --night:#070C18;
+  --cream:#F6EFE2;
+  --mute:#C7BCA6;
+  --gold:#E8C98C;
+  --ease:cubic-bezier(.65,.05,.36,1);
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","HGS明朝E",Georgia,serif;
+  --gothic:"Hiragino Sans","Yu Gothic","YuGothic","Helvetica Neue",Arial,sans-serif;
+  --scene-w:min(max(100vw, 60svh), 80svh);
+  /* ツリーの中心（吸い込まれていく先） */
+  --tree-x:51%;
+  --tree-y:40%;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--night)}
+body{font-family:var(--gothic);color:var(--cream);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
+
+/* ---------- 背景 ---------- */
+.haze{position:fixed;inset:-6%;z-index:0;
+  background:url(dome.jpg) center/cover no-repeat;
+  filter:blur(30px) brightness(.5) saturate(1.05);
+  transition:opacity 1.2s ease}
+
+/* ---------- ドームの絵 ---------- */
+.scene{
+  position:fixed;left:50%;top:50%;z-index:1;
+  width:var(--scene-w);aspect-ratio:1122/1402;
+  translate:-50% -50%;
+  transform-origin:var(--tree-x) var(--tree-y);
+  opacity:0;animation:arrive 1.8s ease .1s forwards;
+  -webkit-mask-image:
+    linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%),
+    linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);
+  -webkit-mask-composite:source-in;
+          mask-image:
+    linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%),
+    linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);
+          mask-composite:intersect;
+}
+@keyframes arrive{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.scene img{display:block;width:100%;height:100%;object-fit:cover;
+  transition:filter 1s ease;
+  -webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+
+/* 点灯がはじまると、絵そのものは少し落として、灯りを目立たせる */
+body.lighting .scene img{filter:brightness(.5) saturate(.92)}
+body.burst   .scene img{filter:brightness(1.15) saturate(1.05);transition:filter .5s ease}
+
+/* ---------- ドームの中の雪 ---------- */
+.snow{position:absolute;left:15%;top:5%;width:70%;height:68%;
+  overflow:hidden;pointer-events:none;
+  border-radius:50% 50% 10% 10% / 44% 44% 5% 5%}
+.snow i{position:absolute;top:-6%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));
+  animation:fall linear infinite}
+@keyframes fall{
+  0%  {transform:translate3d(0,-10%,0);opacity:0}
+  10% {opacity:.9}
+  90% {opacity:.7}
+  100%{transform:translate3d(var(--dx),620%,0);opacity:0}
+}
+
+/* ---------- ツリーの灯り ---------- */
+.lamp{position:absolute;border-radius:50%;pointer-events:none;
+  mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,214,150,.95),rgba(255,180,90,.35),transparent);
+  transform:translate(-50%,-50%) scale(.4);
+  transition:opacity .5s ease, transform .5s var(--ease)}
+.lamp.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.lamp.on::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:inherit;animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:.95}}
+
+/* てっぺん */
+.star{position:absolute;left:51%;top:14.4%;width:26%;height:21%;
+  transform:translate(-50%,-50%) scale(.5);
+  pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,248,225,1),rgba(255,214,150,.55),transparent);
+  transition:opacity .7s ease, transform 1s var(--ease)}
+body.star-on .star{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.star::before,.star::after{content:"";position:absolute;left:50%;top:50%;
+  translate:-50% -50%;background:
+    linear-gradient(90deg,transparent,rgba(255,245,215,.85),transparent);
+  height:2px;width:190%;opacity:0;transition:opacity .8s ease .2s}
+.star::after{rotate:90deg}
+body.star-on .star::before,body.star-on .star::after{opacity:.9}
+
+/* ---------- 画面の暗さ・文字 ---------- */
+.veil{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(6,10,20,.80) 0%,rgba(6,10,20,.40) 22%,transparent 46%),
+    linear-gradient(0deg,rgba(6,10,20,.78) 0%,rgba(6,10,20,.30) 20%,transparent 38%);
+  transition:opacity .8s ease}
+body.lighting .veil{opacity:.55}
+
+.head{position:fixed;left:0;right:0;z-index:3;
+  top:calc(clamp(24px,5.6svh,60px) + env(safe-area-inset-top));
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:0 20px;text-align:center;
+  opacity:0;animation:rise 1.4s var(--ease) .7s forwards;
+  text-shadow:0 2px 18px rgba(0,0,0,.65);transition:opacity .6s ease}
+.eyebrow{font-family:var(--mincho);font-size:clamp(10px,2.6vw,12px);
+  letter-spacing:.42em;text-indent:.42em;color:#EADFC9;
+  text-shadow:0 1px 9px rgba(0,0,0,.95)}
+.title{font-family:var(--mincho);font-weight:600;
+  font-size:clamp(25px,6.8vw,44px);letter-spacing:.09em;text-indent:.09em;line-height:1.45;
+  text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 34px rgba(0,0,0,.8)}
+.period{font-family:var(--mincho);font-size:clamp(11.5px,3.1vw,14px);
+  letter-spacing:.18em;text-indent:.18em;color:#EADFC9;
+  text-shadow:0 1px 9px rgba(0,0,0,.95)}
+
+/* 字体をゴシックにしたいとき（下の FONT で切り替えます） */
+body.gothic .eyebrow,body.gothic .period,body.gothic .enter,body.gothic .note{
+  font-family:var(--gothic);font-weight:600}
+body.gothic .title{font-family:var(--gothic);font-weight:700;
+  letter-spacing:.06em;text-indent:.06em}
+body.gothic .period{letter-spacing:.14em;text-indent:.14em}
+body.gothic .enter{letter-spacing:.32em;text-indent:.32em}
+
+.foot{position:fixed;left:0;right:0;z-index:3;
+  bottom:calc(clamp(26px,6.5svh,66px) + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  opacity:0;animation:rise 1.4s var(--ease) 1.3s forwards;transition:opacity .6s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.enter{font-family:var(--mincho);font-size:14px;letter-spacing:.5em;text-indent:.5em;
+  color:var(--cream);padding:15px 38px;
+  border:1px solid rgba(232,201,140,.5);
+  background:rgba(7,12,24,.36);backdrop-filter:blur(3px);
+  transition:background .35s,border-color .35s}
+.enter:hover{background:rgba(255,214,150,.16);border-color:var(--cream)}
+.note{font-family:var(--mincho);font-size:11px;letter-spacing:.2em;color:var(--mute);
+  text-shadow:0 1px 10px rgba(0,0,0,.7)}
+body.lighting .head,body.lighting .foot{opacity:0;animation:none}
+
+/* ---------- 光が広がる・吸い込まれる ---------- */
+#flash{position:fixed;left:50%;top:50%;z-index:4;
+  width:40svh;height:40svh;translate:-50% -50%;
+  border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,rgba(255,250,235,1),rgba(255,222,170,.6),transparent);
+  opacity:0;transform:scale(.2)}
+body.burst #flash{opacity:1;transform:scale(9);
+  transition:opacity .35s ease, transform 1.5s cubic-bezier(.5,0,.75,.2)}
+body.burst .scene{
+  animation:none;opacity:1;
+  transform:scale(4.6) rotate(7deg);
+  transition:transform 1.6s cubic-bezier(.52,0,.78,.25)}
+body.burst .haze{opacity:0}
+body.burst .veil{opacity:0}
+
+#white{position:fixed;inset:0;z-index:5;background:#FFFDF8;
+  opacity:0;pointer-events:none;transition:opacity .9s ease}
+body.gone #white{opacity:1}
+
+@media (prefers-reduced-motion:reduce){
+  .scene,.head,.foot{animation:none;opacity:1}
+  .snow{display:none}
+  .lamp{transition:opacity .3s}
+  body.burst .scene{transform:none;transition:none}
+  body.burst #flash{transition:opacity .3s}
+}
+</style>
+</head>
+<body>
+
+<div class="haze" aria-hidden="true"></div>
+
+<div class="scene" id="scene">
+  <img src="dome.jpg" alt="ガラスドームの中のクリスマスツリー" draggable="false">
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="star" aria-hidden="true"></div>
+</div>
+
+<div class="veil" aria-hidden="true"></div>
+
+<header class="head">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="period" id="period"></div>
+</header>
+
+<div class="foot">
+  <button class="enter" id="enter">ENTER</button>
+  <div class="note" id="note"></div>
+</div>
+
+<div id="flash" aria-hidden="true"></div>
+<div id="white" aria-hidden="true"></div>
+
+<script>
+/* ============================================================
+   ★ ここだけ書き換えてください ★
+   ============================================================ */
+/* 字体： "mincho"（明朝）か "gothic"（ゴシック） */
+const FONT = "mincho";
+
+const EVENT = {
+  eyebrow: "みんなでつくる",
+  title:   "クリスマスの夜",
+  period:  "2026.12.12 — 12.25",
+  note:    "ガラスドームの中へ",
+  lobby:   "lobby.html"
+};
+
+/* ツリーの灯りの位置（絵の中の％）
+   x・y は左上から。size は大きさ。下のものから順に点きます。 */
+const LAMPS = [
+  { x:49.5, y:60.3, size:7.0 },
+  { x:57.5, y:56.6, size:6.4 },
+  { x:42.6, y:53.9, size:6.0 },
+  { x:49.3, y:49.9, size:7.4 },
+  { x:38.8, y:45.5, size:6.8 },
+  { x:57.5, y:47.2, size:6.4 },
+  { x:63.6, y:48.2, size:5.4 },
+  { x:44.9, y:40.5, size:7.0 },
+  { x:62.1, y:38.5, size:7.2 },
+  { x:51.8, y:33.8, size:7.6 },
+  { x:40.5, y:32.8, size:5.6 },
+  { x:58.6, y:29.8, size:5.8 },
+  { x:42.6, y:27.4, size:6.2 },
+  { x:47.2, y:28.8, size:6.4 },
+  { x:56.5, y:26.8, size:5.2 },
+  { x:50.5, y:22.5, size:5.6 }
+];
+
+/* 間の取り方（ミリ秒）。小さくすると、せっかちになります。 */
+const TIMING = {
+  step:   95,    /* 1つ点いてから、次が点くまで */
+  toStar: 420,   /* 全部点いてから、てっぺんが光るまで */
+  toRush: 760,   /* てっぺんが光ってから、吸い込まれるまで */
+  toWhite:1250,  /* 吸い込まれはじめてから、真っ白になるまで */
+  toGo:   750    /* 真っ白になってから、ロビーに移るまで */
+};
+
+/* 雪の数（スマホが重いときは減らしてください） */
+const SNOW = 38;
+
+/* ============================================================
+   ここから下は触らなくて大丈夫です
+   ============================================================ */
+const $ = s => document.querySelector(s);
+if (FONT === 'gothic') document.body.classList.add('gothic');
+$('#eyebrow').textContent = EVENT.eyebrow;
+$('#title').textContent   = EVENT.title;
+$('#period').textContent  = EVENT.period;
+$('#note').textContent    = EVENT.note;
+if (!EVENT.period) $('#period').remove();
+if (!EVENT.note) $('#note').remove();
+document.title = EVENT.title;
+
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* --- 雪を降らせる --- */
+(function(){
+  if (reduce) return;
+  const box = $('#snow');
+  let h = '';
+  for (let i = 0; i < SNOW; i++){
+    const s  = (2 + Math.random() * 3.4).toFixed(1);
+    const x  = (Math.random() * 100).toFixed(1);
+    const dx = (Math.random() * 60 - 30).toFixed(0);
+    const du = (7 + Math.random() * 9).toFixed(1);
+    const de = (-Math.random() * 16).toFixed(1);
+    h += '<i style="left:' + x + '%;width:' + s + 'px;height:' + s + 'px;' +
+         '--dx:' + dx + 'px;animation-duration:' + du + 's;animation-delay:' + de + 's"></i>';
+  }
+  box.innerHTML = h;
+})();
+
+/* --- ツリーの灯りを置く（下から順に並べ直します） --- */
+const lamps = LAMPS.slice().sort((a, b) => b.y - a.y).map(function(p){
+  const el = document.createElement('span');
+  el.className = 'lamp';
+  el.style.left = p.x + '%';
+  el.style.top  = p.y + '%';
+  el.style.width  = p.size + '%';
+  el.style.height = (p.size * 1122 / 1402) + '%';
+  $('#scene').appendChild(el);
+  return el;
+});
+
+/* --- 入っていく --- */
+let going = false;
+const timers = [];
+function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
+
+function enter(){
+  if (going){ finish(); return; }   /* 2回目を押したら、すぐ移ります */
+  going = true;
+  document.body.classList.add('lighting');
+
+  if (reduce){
+    lamps.forEach(el => el.classList.add('on'));
+    document.body.classList.add('star-on', 'burst');
+    at(500, () => document.body.classList.add('gone'));
+    at(1200, finish);
+    return;
+  }
+
+  lamps.forEach((el, i) => at(TIMING.step * i, () => el.classList.add('on')));
+
+  const lit = TIMING.step * lamps.length;
+  at(lit + TIMING.toStar, () => document.body.classList.add('star-on'));
+  at(lit + TIMING.toStar + TIMING.toRush, () => document.body.classList.add('burst'));
+  at(lit + TIMING.toStar + TIMING.toRush + TIMING.toWhite,
+     () => document.body.classList.add('gone'));
+  at(lit + TIMING.toStar + TIMING.toRush + TIMING.toWhite + TIMING.toGo, finish);
+}
+
+function finish(){
+  timers.forEach(clearTimeout);
+  document.body.classList.add('burst', 'gone');
+  setTimeout(() => { location.href = EVENT.lobby; }, 260);
+}
+
+$('#enter').addEventListener('click', enter);
+$('#scene').addEventListener('click', enter);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') enter();
+});
+
+/* ロビーから「戻る」で帰ってきたとき、途中の状態が残らないようにする */
+window.addEventListener('pageshow', e => {
+  if (e.persisted){
+    going = false;
+    document.body.classList.remove('lighting','star-on','burst','gone');
+    lamps.forEach(el => el.classList.remove('on'));
+  }
+});
+
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('.scene, .haze')) e.preventDefault();
+});
+</script>
+</body>
+</html>
