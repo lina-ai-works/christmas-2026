@@ -148,6 +148,12 @@ body.picked .hint{opacity:0}
   background:rgba(232,201,140,.12);
   transition:background .3s,border-color .3s}
 .card .go:hover{background:rgba(255,200,120,.26);border-color:var(--cream)}
+.card .sub{display:inline-block;margin-top:10px;min-width:200px;
+  font-family:var(--mincho);font-size:12px;letter-spacing:.28em;text-indent:.28em;
+  padding:11px 24px;border:1px solid rgba(232,201,140,.30);color:var(--mute);
+  transition:color .3s,border-color .3s,background .3s}
+.card .sub:hover{color:var(--cream);border-color:rgba(232,201,140,.55);
+  background:rgba(232,201,140,.07)}
 .card .close{display:block;margin:12px auto 0;font-size:11.5px;
   letter-spacing:.2em;color:var(--mute)}
 .card .soon{margin-top:16px;font-family:var(--mincho);font-size:12.5px;color:var(--mute)}
@@ -227,15 +233,28 @@ const EVENT = {
   eyebrow: "みんなでつくる",
   title:   "クリスマスの夜",
   period:  "2026.12.12 — 12.25",
-  hint:    "ツリーの玉を押すと、その方の展示室へ"
+  hint:    "オーナメントを押すと、その方の展示室へ"
 };
 
 /* 出展者。上から順に、ツリーの玉に入ります（いまは11個）
-   file … 丸く切り抜かれます。正方形の画像がきれいです
-   url  … 空にすると「まもなく公開です」になります            */
+   file    … 丸く切り抜かれます。正方形の画像がきれいです
+   url     … 空にすると「まもなく公開です」になります
+   gallery … いつもの個展のURL。入れた方だけ「常設ギャラリーへ」が増えます
+   form    … true にすると、感想フォームなどの玉になります。
+             別のタブで開き、「名前から探す」には出ません
+   label   … ボタンの文字を変えたいとき（ふつうは書かなくて大丈夫） */
 const EXHIBITS = [
-  // { name:"りな",   title:"星のふる夜に",   file:"orn01.jpg", url:"https://..." },
-  // { name:"Proto",  title:"聖夜の記録",     file:"orn02.jpg", url:"https://..." },
+   { name:"Christmas Message",  title:"展示のご感想をお聞かせください",  file:"kansou.png", url:"https://script.google.com/macros/s/AKfycbwAJxGJeeg_ERK0ycnr6eucRDtuGhI-5nzkHJ_DYIGdtZtbAV7dkakihGL3AHutgth7/exec", form:true },
+   { name:"Lina（りな）",  title:"",  file:"orn01.png", url:"",  gallery:""},
+   { name:"HATSUMI",  title:"",   file:"orn02.jpg", url:"",  gallery:""},
+   { name:"Ozmo",  title:"聖夜の10つの贈り物",  file:"orn03.jpg", url:"https://ozmoaiart-crypto.github.io/christmas-2026/",  gallery:""},
+   { name:"HIROMI",  title:"Christmas in a Storybook",  file:"orn04.jpg", url:"https://hiromi-sl.github.io/Hiromi_Chistmas/",  gallery:""},
+   { name:"Proto",  title:"[P.]A Cute and Curious Christmas🎄",  file:"orn05.png", url:"https://pro0000-sys.github.io/proziiii634/",  gallery:"https://pro0000-sys.github.io/PROTOCOL/"},
+   { name:"翠 ── sui_anthurium",  title:"",  file:"orn06.jpg", url:"",  gallery:""},
+   { name:"澄川 零",  title:"特別なクリスマス",   file:"orn07.jpg", url:"https://rei-sumikawa.github.io/Christmassart/",  gallery:""},
+   { name:"Ran",  title:"Sparkling Christmas",  file:"orn08.png", url:"https://ran-aiartist.github.io/Online-Christmas/",  gallery:""},
+   { name:"Harumi",  title:"",     file:"orn09.jpg", url:"https://aquamarine-33333.github.io/2026Christmas/index.html",  gallery:""},
+   { name:"kirara", title:"Christmas Story",  file:"orn10.jpg", url:"https://roseribbon-eng.github.io/christmasartkirara/", gallery:""},
 ];
 
 /* ゲストルーム（ツリーの下の赤い箱） */
@@ -355,7 +374,7 @@ SLOTS.forEach((s, i) => {
   b.style.height = (s.d * RATIO) + '%';
   b.innerHTML = '<span class="halo"></span>';
   if (who){
-    b.setAttribute('aria-label', who.name + 'さんの展示室');
+    b.setAttribute('aria-label', who.form ? who.name : who.name + 'さんの展示室');
     if (who.file){
       const p = document.createElement('span');
       p.className = 'pic';
@@ -404,9 +423,16 @@ function pick(who, btn){
   let h = '<div class="nm">' + esc(who.name) + '</div>';
   if (who.title) h += '<div class="tt">' + esc(who.title) + '</div>';
   if (who.url){
-    h += '<a class="go" href="' + esc(who.url) + '">展示室へ</a>';
+    const out = !!who.form;
+    h += '<a class="go" href="' + esc(who.url) + '"' +
+         (out ? ' target="_blank" rel="noopener"' : '') + '>' +
+         esc(who.label || (out ? '感想を書く' : '展示室へ')) + '</a>';
   } else {
     h += '<div class="soon">まもなく公開です</div>';
+  }
+  if (who.gallery){
+    h += '<a class="sub" href="' + esc(who.gallery) +
+         '" target="_blank" rel="noopener">常設ギャラリーへ</a>';
   }
   h += '<button class="close" id="cardX">閉じる</button>';
   card.innerHTML = h;
@@ -428,7 +454,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape'){ shut(); she
 /* --- 名前から探す --- */
 const sheet = $('#sheet');
 function buildSheet(){
-  const rows = people.map(p =>
+  const rows = people.filter(p => !p.form).map(p =>
     '<li>' + (p.url
       ? '<a href="' + esc(p.url) + '">'
       : '<span class="off">') +
