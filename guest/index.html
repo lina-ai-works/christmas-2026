@@ -172,13 +172,14 @@ img{display:block}
 .exit .arch{
   position:relative;
   width:clamp(56px,15vw,84px);aspect-ratio:2/3;border-radius:999px 999px 0 0;
-  background:linear-gradient(180deg,#0B080D,#171019);
-  box-shadow:inset 0 0 0 1px rgba(255,196,120,.18),0 0 26px rgba(255,180,90,.14);
+  background:linear-gradient(180deg,#E6D3B6,#FAF2E6);
+  box-shadow:inset 0 0 0 1px rgba(120,90,50,.14),inset 0 22px 34px rgba(150,110,60,.10),
+             0 10px 24px rgba(120,95,60,.14);
 }
 .exit .arch::after{
   content:"";position:absolute;left:50%;bottom:0;translate:-50% 0;
   width:60%;height:46%;border-radius:999px 999px 0 0;
-  background:radial-gradient(closest-side,rgba(255,190,110,.5),transparent);
+  background:radial-gradient(closest-side,rgba(255,206,140,.34),transparent);
   animation:flicker 4.2s ease-in-out infinite;
 }
 
@@ -310,7 +311,8 @@ img{display:block}
   position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:25;
   display:flex;flex-direction:column;align-items:center;gap:10px;
   padding:clamp(22px,5vw,32px) clamp(26px,7vw,44px);
-  background:rgba(54,38,24,.82);backdrop-filter:blur(4px);
+  background:rgba(252,248,240,.92);backdrop-filter:blur(4px);
+  box-shadow:0 12px 38px rgba(90,70,45,.22);
   text-align:center;pointer-events:none;
   opacity:0;visibility:hidden;
   transition:opacity .9s var(--ease),visibility .9s;
@@ -318,22 +320,37 @@ img{display:block}
 #hint.on{opacity:1;visibility:visible}
 #hint .t{
   font-family:var(--mincho);font-size:clamp(17px,4.8vw,24px);
-  letter-spacing:.16em;text-indent:.16em;color:#F4EFE6;line-height:1.5;
+  letter-spacing:.16em;text-indent:.16em;color:#2B241D;line-height:1.5;
 }
 #hint .n{
   font-family:var(--mincho);font-size:clamp(11px,3vw,13px);
-  letter-spacing:.3em;text-indent:.3em;color:#C8BEB2;
+  letter-spacing:.3em;text-indent:.3em;color:#6A6055;
   padding-bottom:14px;margin-bottom:4px;
-  border-bottom:1px solid rgba(233,226,214,.16);
+  border-bottom:1px solid rgba(43,36,29,.16);
 }
 #hint .a{
   font-family:var(--mincho);font-size:clamp(12px,3.3vw,14px);
-  letter-spacing:.14em;color:#EDE7DC;white-space:nowrap;
+  letter-spacing:.14em;color:#2B241D;white-space:nowrap;
 }
 #hint .b{
   font-family:var(--mincho);font-size:clamp(10.5px,2.9vw,12px);
-  letter-spacing:.12em;color:#D9CDBC;white-space:nowrap;
+  letter-spacing:.12em;color:#6A6055;white-space:nowrap;
 }
+
+/* ---------- 左右の送り（マウスの方向け） ---------- */
+.swipe{
+  position:fixed;top:50%;translate:0 -50%;z-index:22;
+  width:46px;height:46px;border-radius:50%;
+  background:rgba(22,24,27,.5);border:1px solid rgba(255,255,255,.5);
+  color:#FBFBF9;font-size:19px;line-height:1;
+  backdrop-filter:blur(2px);box-shadow:0 3px 12px rgba(0,0,0,.3);
+  transition:background .2s;
+}
+.swipe:hover{background:rgba(22,24,27,.78)}
+.swipe.l{left:12px}
+.swipe.r{right:12px}
+/* 指で操作する画面では出しません */
+@media (hover:none){ .swipe{display:none !important} }
 
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms !important;animation:none !important}
@@ -349,7 +366,7 @@ img{display:block}
 .card .list-t{font-family:var(--mincho);font-size:clamp(17px,4.6vw,22px);letter-spacing:.18em;text-indent:.18em;margin:6px 0 8px}
 .card .list-lead{font-size:12.5px;line-height:1.9;color:#5A6168;white-space:pre-wrap;margin-bottom:22px}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;
-  text-align:center;margin-bottom:6px}
+  text-align:center;margin-bottom:6px;align-items:stretch}
 @media (max-width:420px){
   .people{grid-template-columns:repeat(3,1fr);gap:14px 6px}
   .person .icon{width:52px;height:52px;font-size:18px}
@@ -358,7 +375,9 @@ img{display:block}
 }
 /* 一覧の部屋は、上下のボタンにかからない位置に */
 .card.guests{margin-top:calc(10px + env(safe-area-inset-top))}
-.person{display:flex;flex-direction:column;align-items:center;gap:7px}
+.person{display:flex;flex-direction:column;align-items:center;gap:7px;height:100%}
+/* 名前が2行になっても、ボタンの高さがそろうようにします */
+.person a{margin-top:auto}
 .person .icon{width:64px;height:64px;border-radius:50%;overflow:hidden;flex:0 0 auto;
   background:#EFEAE0;box-shadow:0 0 0 1px rgba(60,68,75,.12),0 4px 12px rgba(38,42,46,.16);
   display:flex;align-items:center;justify-content:center;
@@ -385,6 +404,10 @@ img{display:block}
 
 <!-- 到着したときの案内 -->
 <div id="hint"><div class="t"></div><div class="n"></div><div class="a"></div><div class="b"></div></div>
+
+<!-- 左右の送り（マウスの方向け） -->
+<button class="swipe l" id="swl" aria-label="左へ">‹</button>
+<button class="swipe r" id="swr" aria-label="右へ">›</button>
 
 <!-- 上のボタン -->
 <a id="toLobby" href="#" hidden>ロビーへ</a>
@@ -417,7 +440,7 @@ const CONFIG = {
     left:  "https://lina-ai-works.github.io/lx7k2m9/deco/xmas/left.webp",
     right: "https://lina-ai-works.github.io/lx7k2m9/deco/xmas/right.webp",
     height: 62,   // 大きさ（画面の高さに対する％）
-    offset: 0     // 上下の位置（＋で下へ、−で上へ。px）
+    offset: 11.8  // 上下の位置（＋で下へ、−で上へ。画面の高さに対する％）
   }
 };
 
@@ -482,7 +505,7 @@ function makeDeco(file){
   const d = document.createElement('div');
   d.className = 'side-deco';
   d.style.setProperty('--deco-h', (DECO.height || 62) + 'svh');
-  d.style.setProperty('--deco-y', (DECO.offset || 0) + 'px');
+  d.style.setProperty('--deco-y', (DECO.offset || 0) + 'svh');
   const im = document.createElement('img');
   im.alt = ''; im.draggable = false;
   im.onerror = () => d.remove();
@@ -609,6 +632,22 @@ psec.appendChild(pscroll);
 roomsEl.appendChild(psec);
 
 const TOTAL = 2;
+const scrolls = [scroll, pscroll];
+
+/* 横に続きがある部屋のときだけ、左右の送りを出します */
+function showSwipe(){
+  const s = scrolls[index];
+  const can = !!s && s.scrollWidth > s.clientWidth + 4;
+  ['#swl','#swr'].forEach(k => { const b = $(k); if (b) b.style.display = can ? '' : 'none'; });
+}
+function slide(dir){
+  const s = scrolls[index];
+  if (!s) return;
+  s.scrollBy({ left: dir * s.clientWidth * 0.8, behavior:'smooth' });
+}
+$('#swl').addEventListener('click', () => slide(-1));
+$('#swr').addEventListener('click', () => slide(1));
+window.addEventListener('resize', showSwipe);
 
 if (LOBBY_URL){
   $('#toLobby').href = LOBBY_URL;
@@ -682,6 +721,7 @@ function go(i){
   [...dots.children].forEach((d, n) => d.classList.toggle('on', n === index));
   $('#prev').disabled = index === 0;
   $('#next').disabled = index === TOTAL - 1;
+  showSwipe();
 }
 $('#prev').addEventListener('click', () => go(index - 1));
 $('#next').addEventListener('click', () => go(index + 1));
