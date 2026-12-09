@@ -28,10 +28,10 @@ button:disabled {opacity:.6;cursor:default;}
 <main class="container"><h1>Christmas Message</h1><p class="subtitle">あなたの想いを、クリスマスの贈り物に。</p>
 <div class="card"><form id="messageForm">
 <div style="position:absolute;left:-9999px;" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
-<label for="artist">① メッセージを届けたい作家さんを選んでください</label><select id="artist" required><option value="">読み込み中...</option></select>
+<label for="artist">① メッセージを届けたい作家さんを選んでください</label><select id="artist" required><option value="">作家さんを選んでください</option><option value="展示会全体">展示会全体</option><option value="Lina（りな）">Lina（りな）</option><option value="HATSUMI">HATSUMI</option><option value="Ozmo">Ozmo</option><option value="桜華">桜華</option><option value="HIROMI">HIROMI</option><option value="mike（ミケ）">mike（ミケ）</option><option value="Proto(プロト)">Proto(プロト)</option><option value="翠 ── sui_anthurium">翠 ── sui_anthurium</option><option value="マリーちゃんのお店 まり">マリーちゃんのお店 まり</option><option value="みこ">みこ</option><option value="ぱも">ぱも</option><option value="澄川零">澄川零</option><option value="Ran">Ran</option><option value="TOMOE.">TOMOE.</option><option value="Harumi">Harumi</option><option value="toroko">toroko</option><option value="はなゆめアート はな">はなゆめアート はな</option><option value="Reina">Reina</option><option value="kirara">kirara</option><option value="佐藤 みり">佐藤 みり</option></select>
 <label for="message">② 心に残った作品や、作家さんへのメッセージ・ご感想をお願いします</label><textarea id="message" maxlength="2000" placeholder="あなたの想いをここに..." required></textarea>
 <label for="sender">③ お名前・ニックネーム（任意）</label><input id="sender" type="text" maxlength="80" placeholder="匿名でも大丈夫です">
-<button id="sendButton" type="submit" disabled>♡ メッセージを届ける</button><p id="notice" role="status" aria-live="polite"></p></form>
+<button id="sendButton" type="submit">♡ メッセージを届ける</button><p id="notice" role="status" aria-live="polite"></p></form>
 <div id="thanks" role="status"><div style="font-size:40px;color:#b99a65;">♡</div><h2>Merry Christmas!</h2><p>あなたのメッセージを受け付けました♡</p><p>素敵なメッセージを<br>ありがとうございます。</p></div>
 <a class="back" href="https://lina-ai-works.github.io/christmas-2026/lobby.html">← ロビーに戻る</a></div></main>
 <script>
@@ -50,7 +50,6 @@ function jsonp(action,id){return new Promise((resolve,reject)=>{
  const url=new URL(API);url.searchParams.set('action',action);url.searchParams.set('callback',callback);if(id)url.searchParams.set('id',id);
  script.src=url.href;timer=setTimeout(()=>{cleanup();reject(new Error('タイムアウト'));},12000);document.head.appendChild(script);
 });}
-async function loadArtists(){try{const data=await jsonp('artists');if(!data.ok||!Array.isArray(data.artists))throw new Error();artist.replaceChildren(new Option('作家さんを選んでください',''));data.artists.forEach(name=>artist.add(new Option(name,name)));button.disabled=false;}catch(e){notice.textContent='作家一覧を取得できませんでした。再読み込みしてください。';}}
 let lastSent=0;
 try{lastSent=Number(localStorage.getItem('christmasLastSent')||0)||0;}catch(e){}
 function retry(message){notice.textContent=message;button.disabled=false;button.textContent='♡ メッセージを届ける';}
@@ -66,7 +65,7 @@ form.addEventListener('submit',async e=>{
  data.id=randomId();
  // An opaque POST response is not proof of acceptance. Check status separately.
  fetch(API,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data)}).catch(()=>{});
- const deadline=Date.now()+90000;
+ const deadline=Date.now()+25000;
  while(Date.now()<deadline){await sleep(2000);let result;try{result=await jsonp('status',data.id);}catch(e){continue;}
  if(result.state==='success'){success();return;}
  if(result.state==='error'){
@@ -75,7 +74,7 @@ form.addEventListener('submit',async e=>{
  }
  }
  }catch(e){}
- notice.textContent='送信結果を確認できませんでした。重複送信を避けるため、再送信せず主催者にお問い合わせください。';button.textContent='送信結果未確認';
+ notice.textContent='送信結果を確認できませんでした。';
+ button.textContent='送信結果未確認';
 });
-loadArtists();
 </script></body></html>
