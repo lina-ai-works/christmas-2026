@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Message 2026</title>
+<style>
+* {box-sizing:border-box;}
+body {margin:0;min-height:100vh;color:#594b3d;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;background:#343c40;}
+.background {position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url('https://lina-ai-works.github.io/christmas-2026/christmas-message.webp.png');background-size:cover;background-position:center bottom;}
+.container {position:relative;width:min(92%,480px);margin:0 auto;padding:25px 0 36vh;}
+h1 {color:#fff8e9;font-family:Georgia,serif;font-size:clamp(28px,6vw,40px);font-weight:normal;text-align:center;margin:0 0 10px;text-shadow:0 2px 12px #49382a;}
+.subtitle {color:#fff8e9;font-size:13px;text-align:center;margin-bottom:20px;text-shadow:0 2px 8px #49382a;}
+.card {background:rgba(255,251,240,.65);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.7);border-radius:18px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.15);}
+label {display:block;font-size:13px;line-height:1.7;margin-bottom:7px;}
+select,textarea,input {width:100%;padding:11px;border:1px solid #d8c9b1;border-radius:8px;background:rgba(255,255,255,.85);color:#594b3d;font-family:inherit;font-size:16px;margin-bottom:17px;}
+textarea {min-height:105px;resize:vertical;}
+button {width:100%;padding:13px;border:none;border-radius:25px;background:linear-gradient(135deg,#f2e3be,#c4a16b);color:#594327;font-family:inherit;font-size:16px;cursor:pointer;box-shadow:0 3px 10px #bda57b55;}
+button:disabled {opacity:.6;cursor:default;}
+.back {display:block;margin-top:18px;text-align:center;color:#685641;font-size:13px;text-decoration:none;}
+#thanks {display:none;text-align:center;padding:25px 0;}
+#thanks h2 {font-family:Georgia,serif;font-weight:normal;color:#a48651;font-size:30px;}
+#notice {font-size:12px;text-align:center;line-height:1.6;}
+@media(min-width:768px){.background{background-size:auto 100%;background-repeat:no-repeat;}.container{padding-top:30px;}}
+</style>
+</head>
+<body><div class="background"></div>
+<main class="container"><h1>Christmas Message</h1><p class="subtitle">あなたの想いを、クリスマスの贈り物に。</p>
+<div class="card"><form id="messageForm">
+<div style="position:absolute;left:-9999px;" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+<label for="artist">① メッセージを届けたい作家さんを選んでください</label><select id="artist" required><option value="">読み込み中...</option></select>
+<label for="message">② 心に残った作品や、作家さんへのメッセージ・ご感想をお願いします</label><textarea id="message" maxlength="2000" placeholder="あなたの想いをここに..." required></textarea>
+<label for="sender">③ お名前・ニックネーム（任意）</label><input id="sender" type="text" maxlength="80" placeholder="匿名でも大丈夫です">
+<button id="sendButton" type="submit" disabled>♡ メッセージを届ける</button><p id="notice" role="status" aria-live="polite"></p></form>
+<div id="thanks" role="status"><div style="font-size:40px;color:#b99a65;">♡</div><h2>Merry Christmas!</h2><p>あなたのメッセージを受け付けました♡</p><p>素敵なメッセージを<br>ありがとうございます。</p></div>
+<a class="back" href="https://lina-ai-works.github.io/christmas-2026/lobby.html">← ロビーに戻る</a></div></main>
+<script>
+'use strict';
+const API='https://script.google.com/macros/s/AKfycbwAJxGJeeg_ERK0ycnr6eucRDtuGhI-5nzkHJ_DYIGdtZtbAV7dkakihGL3AHutgth7/exec';
+const artist=document.getElementById('artist'),form=document.getElementById('messageForm'),button=document.getElementById('sendButton'),notice=document.getElementById('notice');
+const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function jsonp(action,id){return new Promise((resolve,reject)=>{
+ const callback='christmas_'+randomId();
+ const script=document.createElement('script');
+ let timer;
+ function cleanup(){clearTimeout(timer);script.remove();delete window[callback];}
+ window[callback]=data=>{cleanup();resolve(data);};
+ script.onerror=()=>{cleanup();reject(new Error('通信エラー'));};
+ const url=new URL(API);url.searchParams.set('action',action);url.searchParams.set('callback',callback);if(id)url.searchParams.set('id',id);
+ script.src=url.href;timer=setTimeout(()=>{cleanup();reject(new Error('タイムアウト'));},12000);document.head.appendChild(script);
+});}
+async function loadArtists(){try{const data=await jsonp('artists');if(!data.ok||!Array.isArray(data.artists))throw new Error();artist.replaceChildren(new Option('作家さんを選んでください',''));data.artists.forEach(name=>artist.add(new Option(name,name)));button.disabled=false;}catch(e){notice.textContent='作家一覧を取得できませんでした。再読み込みしてください。';}}
+let lastSent=0;
+try{lastSent=Number(localStorage.getItem('christmasLastSent')||0)||0;}catch(e){}
+function retry(message){notice.textContent=message;button.disabled=false;button.textContent='♡ メッセージを届ける';}
+function success(){lastSent=Date.now();try{localStorage.setItem('christmasLastSent',String(lastSent));}catch(e){}form.style.display='none';document.getElementById('thanks').style.display='block';}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(button.disabled)return;
+ if(Date.now()-lastSent<30000){notice.textContent='少し時間をおいてから送信してください。';return;}
+ const data={website:document.getElementById('website').value,artist:artist.value,message:document.getElementById('message').value.trim(),sender:document.getElementById('sender').value.trim()};
+ if(!data.message){retry('メッセージを入力してください。');return;}
+ if(/https?:\/\/|www\./i.test(data.message+' '+data.sender)){retry('URLを含むメッセージは送信できません。URLを削除してください。');return;}
+ button.disabled=true;button.textContent='メッセージを送信中...';notice.textContent='';
+ try{
+ data.id=randomId();
+ // An opaque POST response is not proof of acceptance. Check status separately.
+ fetch(API,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data)}).catch(()=>{});
+ const deadline=Date.now()+90000;
+ while(Date.now()<deadline){await sleep(2000);let result;try{result=await jsonp('status',data.id);}catch(e){continue;}
+ if(result.state==='success'){success();return;}
+ if(result.state==='error'){
+ const messages={url:'URLを含むメッセージは送信できません。URLを削除してください。',busy:'少し時間をおいてから送信してください。',invalid:'入力内容を確認してください。'};
+ if(messages[result.reason]){retry(messages[result.reason]);return;}break;
+ }
+ }
+ }catch(e){}
+ notice.textContent='送信結果を確認できませんでした。重複送信を避けるため、再送信せず主催者にお問い合わせください。';button.textContent='送信結果未確認';
+});
+loadArtists();
+</script></body></html>
