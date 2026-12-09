@@ -48,12 +48,13 @@ function jsonp(action,id){return new Promise((resolve,reject)=>{
  window[callback]=data=>{cleanup();resolve(data);};
  script.onerror=()=>{cleanup();reject(new Error('通信エラー'));};
  const url=new URL(API);url.searchParams.set('action',action);url.searchParams.set('callback',callback);if(id)url.searchParams.set('id',id);
- script.src=url.href;timer=setTimeout(()=>{cleanup();reject(new Error('タイムアウト'));},12000);document.head.appendChild(script);
+ script.src=url.href;timer=setTimeout(()=>{cleanup();reject(new Error('タイムアウト'));},20000);document.head.appendChild(script);
 });}
 let lastSent=0;
 try{lastSent=Number(localStorage.getItem('christmasLastSent')||0)||0;}catch(e){}
 function retry(message){notice.textContent=message;button.disabled=false;button.textContent='♡ メッセージを届ける';}
 function success(){lastSent=Date.now();try{localStorage.setItem('christmasLastSent',String(lastSent));}catch(e){}form.style.display='none';document.getElementById('thanks').style.display='block';}
+let currentId='';
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(button.disabled)return;
  if(Date.now()-lastSent<30000){notice.textContent='少し時間をおいてから送信してください。';return;}
@@ -61,20 +62,36 @@ form.addEventListener('submit',async e=>{
  if(!data.message){retry('メッセージを入力してください。');return;}
  if(/https?:\/\/|www\./i.test(data.message+' '+data.sender)){retry('URLを含むメッセージは送信できません。URLを削除してください。');return;}
  button.disabled=true;button.textContent='メッセージを送信中...';notice.textContent='';
- try{
- data.id=randomId();
- // An opaque POST response is not proof of acceptance. Check status separately.
- fetch(API,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data)}).catch(()=>{});
- const deadline=Date.now()+25000;
- while(Date.now()<deadline){await sleep(2000);let result;try{result=await jsonp('status',data.id);}catch(e){continue;}
- if(result.state==='success'){success();return;}
- if(result.state==='error'){
+ if(!currentId)currentId=randomId();
+ data.id=currentId;
  const messages={url:'URLを含むメッセージは送信できません。URLを削除してください。',busy:'少し時間をおいてから送信してください。',invalid:'入力内容を確認してください。'};
- if(messages[result.reason]){retry(messages[result.reason]);return;}break;
+ function handleResult(result){
+   if(result.state==='success'){success();return true;}
+   if(result.state==='error'){
+     currentId='';
+     retry(messages[result.reason]||'送信できませんでした。入力内容を確認して、もう一度お試しください。');
+     return true;
+   }
+   return false;
  }
+ // 1) POSTの応答JSONを直接読む（サーバー処理結果まで確認できる）
+ try{
+   const res=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data)});
+   const result=await res.json();
+   if(handleResult(result))return;
+ }catch(err){
+   // 応答が読めない場合は、同じIDで状態確認に切り替える（再送信はしないので二重送信にならない）
  }
- }catch(e){}
- notice.textContent='送信結果を確認できませんでした。';
+ // 2) 状態確認（1つずつ順番に、最大60秒）
+ const deadline=Date.now()+60000;
+ while(Date.now()<deadline){
+   try{
+     const result=await jsonp('status',data.id);
+     if(handleResult(result))return;
+   }catch(err){}
+   await sleep(3000);
+ }
+ notice.textContent='送信結果を確認できませんでした。届いている場合がありますので、再送信せず少し時間をおいてください。';
  button.textContent='送信結果未確認';
 });
 </script></body></html>
