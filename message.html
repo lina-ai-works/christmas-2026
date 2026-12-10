@@ -17,6 +17,8 @@ select,textarea,input {width:100%;padding:11px;border:1px solid #d8c9b1;border-r
 textarea {min-height:105px;resize:vertical;}
 button {width:100%;padding:13px;border:none;border-radius:25px;background:linear-gradient(135deg,#f2e3be,#c4a16b);color:#594327;font-family:inherit;font-size:16px;cursor:pointer;box-shadow:0 3px 10px #bda57b55;}
 button:disabled {opacity:.6;cursor:default;}
+.spinner {display:inline-block;width:14px;height:14px;margin-right:8px;border:2px solid rgba(89,67,39,.25);border-top-color:#594327;border-radius:50%;vertical-align:-2px;animation:spin .8s linear infinite;}
+@keyframes spin {to{transform:rotate(360deg);}}
 .back {display:block;margin-top:18px;text-align:center;color:#685641;font-size:13px;text-decoration:none;}
 #thanks {display:none;text-align:center;padding:25px 0;}
 #thanks h2 {font-family:Georgia,serif;font-weight:normal;color:#a48651;font-size:30px;}
@@ -61,7 +63,7 @@ form.addEventListener('submit',async e=>{
  const data={website:document.getElementById('website').value,artist:artist.value,message:document.getElementById('message').value.trim(),sender:document.getElementById('sender').value.trim()};
  if(!data.message){retry('メッセージを入力してください。');return;}
  if(/https?:\/\/|www\./i.test(data.message+' '+data.sender)){retry('URLを含むメッセージは送信できません。URLを削除してください。');return;}
- button.disabled=true;button.textContent='メッセージを送信中...';notice.textContent='';
+ button.disabled=true;button.innerHTML='<span class="spinner"></span>メッセージをお届けしています...';notice.innerHTML='送信完了まで少しお時間がかかる場合があります。<br>画面を閉じずに、そのままお待ちください♡';
  if(!currentId)currentId=randomId();
  data.id=currentId;
  const messages={url:'URLを含むメッセージは送信できません。URLを削除してください。',busy:'少し時間をおいてから送信してください。',invalid:'入力内容を確認してください。'};
