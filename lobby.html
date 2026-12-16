@@ -435,7 +435,7 @@ function pick(who, btn){
     const out = !!who.form;
     h += '<a class="go" href="' + esc(who.url) + '"' +
          (out ? ' target="_blank" rel="noopener"' : '') + '>' +
-         esc(who.label || (out ? '感想を書く' : '展示室へ')) + '</a>';
+         esc(who.label || (out ? 'メッセージを送る💌' : '展示室へ')) + '</a>';
   } else {
     h += '<div class="soon">まもなく公開です</div>';
   }
